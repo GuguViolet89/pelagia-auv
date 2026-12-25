@@ -1,0 +1,4 @@
+{"target": [14.0, 7.0, 11.0], "seconds": 18.35, "error_m": 0.14688143087869768, "depth_range_m": [5.0, 11.00281865082391], "drift_m": 0.0, "arrived": true}
+{"target": [-20.0, -17.0, 2.0], "seconds": 12.35, "error_m": 0.17504423667753022, "depth_range_m": [1.9969859848413063, 5.0], "drift_m": 0.0, "arrived": true}
+{"target": [3.0, -9.0, 14.0], "seconds": 11.0, "error_m": 0.11141557243256275, "depth_range_m": [5.0, 13.936523132525036], "drift_m": 0.0, "arrived": true}
+{"target": [-12.0, -6.0, 2.0], "seconds": 4.8, "error_m": 0.10753231948248487, "depth_range_m": [2.107532319482485, 5.0], "drift_m": 0.0, "arrived": true}
