@@ -8,7 +8,7 @@ from scenario import DEFAULT
 
 if __name__ == "__main__":
     for target in [DEFAULT["target"], [-20, -17, 2], [3, -9, 14], [-12, -6, 2]]:
-        cfg = dict(DEFAULT, target=target)
+        cfg = dict(DEFAULT, target=target, terrain="clear")
         output = subprocess.check_output(
             [
                 sys.executable,

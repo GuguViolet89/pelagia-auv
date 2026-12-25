@@ -1,0 +1,16 @@
+nav{gap:4px}nav button:first-child{flex:1.35}
+.layers,#scale{position:absolute;left:22px;top:78px;display:flex;gap:2px;align-items:center;border:1px solid #95d1dc4d;border-radius:9px;background:#081e2acf;padding:3px}
+.layers button{border:0;background:none;font-size:12px;height:30px;padding:4px 12px;color:#bdd2dc}.layers .active{background:#23575e;color:#a0fff1}
+#scale{top:124px;padding:8px 10px;font:10px ui-monospace,monospace;color:#b8d2d7;gap:8px}#scale i{display:block;width:90px;height:6px;border-radius:4px;background:linear-gradient(90deg,#ff8640,#ffe586,#43edd0,#31aff2,#2665be)}
+#sonarBoat{padding:6px 11px;color:#8bfae8;font-size:12px}
+#scope{width:100%;display:block;margin:10px 0;background:#071822;border-radius:9px;border:1px solid #274854}
+.notes,.routeKey,.checkrow,.counts,.exports{justify-content:space-between;font-size:11px}.notes{color:#a9c5cc}.routeKey{margin:14px 0;color:#ccdde5}
+#planState{font-size:12px;color:#70e8d2;background:#14363a;padding:4px 8px;border-radius:5px}
+.routeKey span:nth-child(1):before,.routeKey span:nth-child(2):before{content:'';display:inline-block;width:18px;vertical-align:middle;margin-right:6px;border-top:2px solid #89ffbc}.routeKey span:nth-child(2):before{border-top:2px dashed #ffbd69}
+.checkrow input,.share input{width:auto;appearance:auto;accent-color:var(--blue);margin:0 6px 0 0;vertical-align:-2px}
+.checkrow label,.share{cursor:pointer;font-size:12px;color:#abc3cd}
+.counts{display:flex;gap:10px;margin:17px 0;color:#a1bcc4}.counts strong{display:block;color:#f3faff;font:21px ui-monospace,monospace;margin-top:6px}.counts div:nth-child(2) strong{color:#62efdf}
+.exports a{margin:0;text-align:center;flex:1;border:1px solid #2f545c;border-radius:6px;padding:9px;background:#122d36}
+.share{display:block;margin:14px 0 20px}.terrain{font-size:13px}.terrain select{margin-left:30px}
+@media(max-height:850px){#sound .section{padding-top:11px;padding-bottom:11px}#scope{height:174px;object-fit:contain}#sound p{margin-top:5px}.counts{margin:10px 0}.routeKey{margin:10px 0}}
+@media(max-width:850px){.layers{top:54px;left:12px}#scale{top:100px;left:12px}.legend{bottom:8px}#status{top:136px}}

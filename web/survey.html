@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelagia · AUV 声呐测绘</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/fleet.css"><link rel="stylesheet" href="/survey.css">
+<header>
+<svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="20" cy="20" r="17"/><path d="M4 17 Q11 11 20 17 T36 17 M4 23 Q11 17 20 23 T36 23 M8 29 Q12 25 20 29 T32 29"/></svg>
+<b>PELAGIA</b><span class="divide"></span><span class="sub">AUV 声呐测绘</span>
+<span class="connect" id="connection">连接中</span><span class="engine">Gazebo Harmonic</span>
+</header>
+<main>
+<section id="view">
+<div class="overlay"><div class="feed"><i></i> <span id="fleetSize"></span> &nbsp; / &nbsp; <span id="viewmode">编队视角</span></div>
+<div class="tools"><button id="fleet" class="on">编队</button><button id="follow">跟随</button><button id="overview">全景</button><button id="top">俯视</button></div></div>
+<div id="status"></div>
+<div class="depth"><span>深度 m</span><div id="ticks"></div><b id="marker">5.0</b></div>
+<div class="map"><canvas id="map" width="376" height="284"></canvas><div><span>● 起点</span><span>◆ 目标</span><span>▲ 潜艇</span></div></div>
+<div id="names"></div>
+<div class="layers"><button id="scene" class="active">实景叠加</button><button id="recon">声呐重建</button></div>
+<div id="scale" hidden><span>浅 0 m</span><i></i><span>深 18 m</span></div>
+<div class="legend"><label><input type="checkbox" checked id="local"><i></i>组内状态</label><label><input type="checkbox" checked id="global"><i></i>旗舰短码</label></div>
+</section>
+<aside>
+<div class="section fixed">
+<div class="sectionTitle"><span>编队任务</span><span id="mode">待命</span><time id="timer">00:00.0</time></div>
+<div class="row actions"><button id="go">▶　自动航行</button><button id="radio">仅通信</button><button id="pause">暂停</button><button id="reset" title="重置任务与记录">↺</button></div>
+<nav><button class="active" data-tab="sound">声呐测绘</button><button data-tab="comms">通信</button><button data-tab="mission">设置</button><button data-tab="control">操纵</button></nav>
+</div>
+<section class="panel" id="sound">
+<div class="section">
+<div class="sectionTitle">多波束回波<select id="sonarBoat" aria-label="声呐观测艇"></select></div>
+<canvas id="scope" width="680" height="430"></canvas>
+<div class="row notes"><span>量程 16 m</span><span>2.5 次/秒</span><span id="nHits"></span></div>
+</div>
+<div class="section">
+<div class="sectionTitle">三维航线 <span id="planState"></span></div>
+<div class="row routeKey"><span>规划路线</span><span>原始直线</span><span id="replans"></span></div>
+<div class="row checkrow"><label><input type="checkbox" checked id="beam">扫描线</label><label><input type="checkbox" checked id="route">航点</label><label><input type="checkbox" id="ally">全队路线</label></div>
+</div>
+<div class="section">
+<div class="sectionTitle">融合地形 <small>0.5 m 网格</small></div>
+<div class="counts"><div>本艇网格<strong id="nLocal">—</strong></div><div>队友补充<strong id="nPeer">—</strong></div><div>已测面积 m²<strong id="area">—</strong></div></div>
+<div class="row exports"><a id="cloud" download>本艇 PLY ↓</a><a id="bathy" download>水深 CSV ↓</a><a href="/survey/all.ply" download>全队 PLY ↓</a></div>
+<p>切换到「声呐重建」只看选中艇实测及成功接收的地形，未扫描区域留空。</p>
+</div>
+</section>
+<section id="comms" class="panel" hidden>
+<div class="section">
+<div class="sectionTitle">水声链路 <a href="/messages.csv" download="messages.csv">导出通信记录 ↓</a></div>
+<div class="bands">
+<div><span><i></i>组内高频</span><small id="hf"></small><strong id="HF">0</strong> 已收　<span id="HL">0</span> 丢失</div>
+<div><span><i></i>组间低频</span><small id="lf"></small><strong id="LF">0</strong> 已收　<span id="LL">0</span> 丢失</div>
+</div>
+<details id="details"><summary>查看组内详细状态包</summary><div class="row">接收艇<select aria-label="高频接收艇" id="receiver"></select></div><div id="packets"></div></details>
+</div>
+<div class="section" id="sendbox">
+<div class="sectionTitle">旗舰发报 <small id="pending">等待启动</small></div>
+<div class="row address"><select id="from" aria-label="发报旗舰"></select>→<select id="to" aria-label="收报旗舰"></select></div>
+<div class="row"><select id="code" aria-label="短码"></select><button id="send">发送</button></div>
+<div id="feedback">待命时发送短码会启动通信，艇队保持静止。</div>
+</div>
+<div class="section">
+<div class="sectionTitle">旗舰通信记录 <small>按到达时间排序</small></div>
+<div id="log"></div>
+</div>
+</section>
+<form id="mission" class="panel" hidden>
+<div class="section">
+<div class="row terrain">海底场景<select id="terrain"><option value="survey">跨礁测绘</option><option value="random">随机障碍</option><option value="clear">畅通航道</option></select></div>
+<label class="share"><input type="checkbox" checked id="share">组内共享声呐测点</label>
+<div class="sectionTitle">编队规模 <span id="total"></span></div>
+<div class="params">
+<label>小组数量<input id="groups" type="number" min="1" max="4" required></label>
+<label>每组艇数（含旗舰）<input id="members" type="number" min="1" max="5" required></label>
+<label>组内发报率 · Hz<input id="hf_rate" type="number" min="1" max="10" required></label>
+<label>组间发报率 · Hz<input id="lf_rate" type="number" min=".1" max="1" step=".1" required></label>
+<label>组内通信距离 · m<input id="hf_range" type="number" min=".1" max="500" step="any" required></label>
+<label>组间通信距离 · m<input id="lf_range" type="number" min=".1" max="5000" step="any" required></label>
+</div>
+<div class="row"><label for="loss">随机丢包率 · %</label><input id="loss" type="number" min="0" max="100" step="any" required></div>
+</div>
+<div class="section">
+<div class="sectionTitle">编队中心航线 <small>单位 · 米</small></div>
+<div class="points" id="coords"><span></span><span>X 东</span><span>Y 北</span><span>深度</span></div>
+<div class="row seed"><label for="seed">礁石种子</label><input id="seed" type="number" min="0" max="999999" required value="42"><button type="button" id="shuffle">随机</button></div>
+<button type="submit" id="apply">应用并重置</button>
+<p>重置将清空本次航迹和通信记录。每组 1 号艇为旗舰。</p>
+</div>
+</form>
+<section id="control" class="panel" hidden>
+<div class="section">
+<div class="sectionTitle">实时状态<select id="focus" aria-label="选中潜艇"></select></div>
+<div class="metrics">
+<div>当前深度<br><strong id="depth">—</strong><small>m</small></div>
+<div>对地速度<br><strong id="speed">—</strong><small>m/s</small></div>
+<div>航向角<br><strong id="heading">—</strong><small>°</small></div>
+<div>距目标<br><strong id="distance">—</strong><small>m</small></div>
+</div>
+<div class="row"><span id="arrivals"></span><a href="/track.csv" download="fleet.csv">导出全部轨迹 ↓</a></div>
+</div>
+<div class="section"><div class="sectionTitle">全队手动操纵 <small>按住按键或下方按钮</small></div>
+<div id="keys"></div><p>手动指令作用于全队。处于等待状态的艇收到 05 短码后才会重新响应。</p></div>
+</section>
+</aside>
+</main>
+<script type="module" src="/survey.js"></script>
+</html>
